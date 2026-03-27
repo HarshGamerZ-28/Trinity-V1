@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from agents.planner import plan
 from agents.executor import execute
@@ -7,6 +8,9 @@ from agents.verifier import verify, summarize
 from llm.client import get_token_cost
 
 app = FastAPI(title="Trinity-V1")
+
+# 📂 Mount Static Files
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 class TaskRequest(BaseModel):
     task: str
@@ -20,6 +24,10 @@ class PlanInput(BaseModel):
 class ExecutionInput(BaseModel):
     task: str
     results: list
+
+@app.get("/")
+def get_index():
+    return FileResponse("static/index.html")
 
 @app.post("/run")
 def run_task(request: TaskRequest):
