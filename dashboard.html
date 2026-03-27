@@ -1,0 +1,1489 @@
+from flask import Flask, send_from_file
+
+app = Flask(__name__)
+
+@app.route('/dashboard')
+def serve_dashboard():
+# This serves the file when you go to /dashboard
+return send_from_file('.', 'dashboard.html')
+
+if __name__ == "__main__":
+app.run(host='0.0.0.0', port=5000)
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Trinity-V1</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Epilogue:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --copper: #E8683C;
+            --copper2: #C4522A;
+            --copper3: #F0896A;
+            --copper-glow: rgba(232, 104, 60, 0.25);
+            --copper-subtle: rgba(232, 104, 60, 0.08);
+            --bg: #0A0705;
+            --bg2: #130D09;
+            --bg3: #1C130D;
+            --bg4: #241A12;
+            --surface: rgba(28, 19, 13, 0.85);
+            --surface2: rgba(36, 26, 18, 0.9);
+            --border: rgba(232, 104, 60, 0.12);
+            --border2: rgba(255, 255, 255, 0.06);
+            --text: #F5EDE8;
+            --text2: #A8917E;
+            --text3: #5C4A3A;
+            --white: #FFFFFF;
+            --success: #5DBF8A;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        /* ── LIGHT MODE ── */
+        body.light {
+            --bg: #FAF6F3;
+            --bg2: #F2EBE5;
+            --bg3: #EAE0D8;
+            --bg4: #DDD0C6;
+            --surface: rgba(255, 250, 247, 0.92);
+            --surface2: rgba(242, 235, 229, 0.95);
+            --border: rgba(232, 104, 60, 0.18);
+            --border2: rgba(0, 0, 0, 0.07);
+            --text: #1A0F09;
+            --text2: #6B4F3A;
+            --text3: #B09280;
+            --success: #2E8F5A;
+        }
+
+        body.light::before {
+            background:
+                radial-gradient(ellipse 60% 40% at 15% 10%, rgba(232, 104, 60, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 50% at 85% 80%, rgba(196, 82, 42, 0.06) 0%, transparent 55%),
+                radial-gradient(ellipse 30% 30% at 50% 50%, rgba(250, 246, 243, 0.5) 0%, transparent 100%);
+        }
+
+        body.light textarea,
+        body.light input[type="text"] {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        body.light textarea:focus,
+        body.light input[type="text"]:focus {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        body.light pre {
+            background: rgba(240, 234, 228, 0.8);
+            border-color: rgba(0, 0, 0, 0.07);
+        }
+
+        body.light .pip-icon-wrap {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        body.light .tool-tag {
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        body.light .stat-chip {
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ── THEME TOGGLE ── */
+        .theme-toggle {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 6px 14px 6px 8px;
+            cursor: pointer;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+            user-select: none;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--copper);
+            box-shadow: 0 4px 32px rgba(232, 104, 60, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.96);
+        }
+
+        .toggle-track {
+            width: 36px;
+            height: 20px;
+            border-radius: 10px;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            position: relative;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+
+        body.light .toggle-track {
+            background: linear-gradient(135deg, var(--copper), var(--copper2));
+            border-color: transparent;
+        }
+
+        .toggle-thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--text3);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        body.light .toggle-thumb {
+            left: 18px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-icon {
+            font-size: 14px;
+            line-height: 1;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
+        }
+
+        .toggle-label {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text2);
+            letter-spacing: 0.5px;
+            transition: color 0.3s;
+            white-space: nowrap;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Epilogue', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Rich background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse 60% 40% at 15% 10%, rgba(232, 104, 60, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 50% at 85% 80%, rgba(196, 82, 42, 0.1) 0%, transparent 55%),
+                radial-gradient(ellipse 30% 30% at 50% 50%, rgba(28, 19, 13, 0.8) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Noise texture */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        .wrap {
+            max-width: 980px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 48px 32px 80px;
+            position: relative;
+            z-index: 1;
+            box-sizing: border-box;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            margin-bottom: 52px;
+            animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .header-eyebrow {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--copper);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-eyebrow::before {
+            content: '';
+            width: 20px;
+            height: 1px;
+            background: var(--copper);
+        }
+
+        .header-title {
+            font-family: 'Clash Display', sans-serif;
+            font-size: clamp(40px, 7vw, 72px);
+            font-weight: 700;
+            letter-spacing: -2px;
+            line-height: 1;
+            margin-bottom: 16px;
+            padding-left: 0;
+            overflow: visible;
+        }
+
+        .header-title em {
+            color: var(--copper);
+            font-style: normal;
+            position: relative;
+        }
+
+        .header-title em::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--copper), transparent);
+            border-radius: 1px;
+        }
+
+        .header-sub {
+            color: var(--text2);
+            font-size: 14px;
+            font-weight: 300;
+            letter-spacing: 0.2px;
+        }
+
+        /* ── PIPELINE ── */
+        .pipeline-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(24px);
+            position: relative;
+            overflow: hidden;
+            animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+        }
+
+        .pipeline-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(232, 104, 60, 0.4), transparent);
+        }
+
+        .section-label {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--text3);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            flex-wrap: wrap;
+            row-gap: 16px;
+        }
+
+        .pip-node {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            min-width: 100px;
+            cursor: default;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .pip-node:hover {
+            transform: translateY(-2px);
+        }
+
+        .pip-icon-wrap {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .pip-node.active .pip-icon-wrap {
+            background: var(--copper-subtle);
+            border-color: var(--copper);
+            box-shadow: 0 0 0 6px rgba(232, 104, 60, 0.08), 0 0 30px rgba(232, 104, 60, 0.2);
+            transform: scale(1.08);
+        }
+
+        .pip-node.done .pip-icon-wrap {
+            background: rgba(93, 191, 138, 0.08);
+            border-color: rgba(93, 191, 138, 0.4);
+        }
+
+        .pip-pulse {
+            position: absolute;
+            inset: -4px;
+            border-radius: 20px;
+            border: 1px solid var(--copper);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .pip-node.active .pip-pulse {
+            animation: pulsering 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulsering {
+            0% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: scale(1.4);
+                opacity: 0;
+            }
+        }
+
+        .pip-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            letter-spacing: 0.3px;
+            transition: color 0.3s;
+        }
+
+        .pip-node.active .pip-label {
+            color: var(--copper);
+        }
+
+        .pip-node.done .pip-label {
+            color: var(--success);
+        }
+
+        .pip-sub {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--text3);
+            text-align: center;
+        }
+
+        .pip-connector {
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            gap: 3px;
+            margin-bottom: 30px;
+        }
+
+        .pip-line {
+            width: 32px;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border2), var(--border));
+        }
+
+        .pip-arrow {
+            width: 0;
+            height: 0;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            border-left: 5px solid var(--text3);
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(24px);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(232, 104, 60, 0.3), transparent);
+        }
+
+        .card:hover {
+            border-color: rgba(232, 104, 60, 0.2);
+            box-shadow: 0 12px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--copper-subtle);
+            border: 1px solid rgba(232, 104, 60, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-family: 'Clash Display', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .card-desc {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text3);
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        /* ── TEXTAREA ── */
+        textarea,
+        input[type="text"] {
+            width: 100%;
+            padding: 16px 18px;
+            background: rgba(10, 7, 5, 0.6);
+            color: var(--text);
+            border: 1px solid var(--border2);
+            border-radius: 14px;
+            font-size: 14px;
+            font-family: 'Epilogue', sans-serif;
+            font-weight: 400;
+            resize: vertical;
+            outline: none;
+            transition: all 0.3s;
+            line-height: 1.7;
+        }
+
+        textarea:focus,
+        input[type="text"]:focus {
+            border-color: var(--copper);
+            background: rgba(232, 104, 60, 0.04);
+            box-shadow: 0 0 0 4px rgba(232, 104, 60, 0.08);
+        }
+
+        textarea::placeholder,
+        input::placeholder {
+            color: var(--text3);
+            font-style: italic;
+            font-size: 13px;
+        }
+
+        /* ── BUTTONS ── */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 26px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Epilogue', sans-serif;
+            letter-spacing: 0.2px;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--copper), var(--copper2));
+            color: #fff;
+            box-shadow: 0 4px 24px rgba(232, 104, 60, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 36px rgba(232, 104, 60, 0.55);
+        }
+
+        .btn-ghost {
+            background: var(--bg3);
+            color: var(--text2);
+            border: 1px solid var(--border2);
+        }
+
+        .btn-ghost:hover {
+            border-color: rgba(232, 104, 60, 0.3);
+            color: var(--copper3);
+            transform: translateY(-1px);
+        }
+
+        /* ── LOADER ── */
+        .loader {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            color: var(--copper);
+            font-size: 11px;
+            font-family: var(--mono);
+            margin-top: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .ld {
+            display: flex;
+            gap: 5px;
+        }
+
+        .ld span {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--copper);
+            animation: dot 1s ease-in-out infinite;
+        }
+
+        .ld span:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .ld span:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes dot {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0.6);
+                opacity: 0.3;
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ── OUTPUT AREA ── */
+        .summary-box {
+            background: linear-gradient(135deg, rgba(232, 104, 60, 0.08), rgba(196, 82, 42, 0.04));
+            border: 1px solid rgba(232, 104, 60, 0.2);
+            border-left: 3px solid var(--copper);
+            border-radius: 0 16px 16px 0;
+            padding: 20px 22px;
+            font-size: 15px;
+            line-height: 1.85;
+            color: var(--text);
+            font-weight: 300;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            font-family: var(--mono);
+            letter-spacing: 1.5px;
+        }
+
+        .badge-ok {
+            background: rgba(93, 191, 138, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(93, 191, 138, 0.3);
+        }
+
+        .badge-fail {
+            background: rgba(232, 104, 60, 0.1);
+            color: var(--copper);
+            border: 1px solid rgba(232, 104, 60, 0.3);
+        }
+
+        /* ── TABLE ── */
+        .exec-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .exec-table th {
+            text-align: left;
+            padding: 10px 14px;
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid var(--border2);
+        }
+
+        .exec-table td {
+            padding: 16px 14px;
+            border-bottom: 1px solid var(--border2);
+            font-size: 13px;
+            vertical-align: top;
+            transition: background 0.2s;
+        }
+
+        .exec-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .exec-table tbody tr:hover td {
+            background: rgba(232, 104, 60, 0.02);
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--copper-subtle);
+            border: 1px solid rgba(232, 104, 60, 0.2);
+            color: var(--copper);
+            font-size: 11px;
+            font-weight: 700;
+            font-family: var(--mono);
+        }
+
+        .tool-tag {
+            display: inline-block;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            color: var(--text2);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-family: var(--mono);
+            font-size: 11px;
+        }
+
+        .s-ok {
+            color: var(--success);
+            font-size: 10px;
+            font-family: var(--mono);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .s-fail {
+            color: var(--copper);
+            font-size: 10px;
+            font-family: var(--mono);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* ── CODE ── */
+        pre {
+            background: rgba(5, 3, 2, 0.7);
+            border: 1px solid var(--border2);
+            padding: 18px;
+            border-radius: 14px;
+            overflow-x: auto;
+            font-size: 11px;
+            font-family: var(--mono);
+            color: var(--text2);
+            line-height: 1.8;
+        }
+
+        /* ── TABS ── */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 18px;
+        }
+
+        .tab {
+            padding: 7px 16px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-family: var(--mono);
+            cursor: pointer;
+            background: transparent;
+            color: var(--text3);
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--text2);
+        }
+
+        .tab.active {
+            background: var(--copper-subtle);
+            color: var(--copper);
+            border-color: rgba(232, 104, 60, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ── COST ── */
+        .cost-bar {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border2);
+            display: flex;
+            gap: 24px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text3);
+        }
+
+        .cost-bar span {
+            color: var(--copper3);
+        }
+
+        /* ── IMAGES ── */
+        .img-wrap {
+            position: relative;
+            min-height: 200px;
+            max-height: 540px;
+            overflow: hidden;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg3);
+        }
+
+        .img-skeleton {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg,
+                    var(--bg3) 0%,
+                    var(--bg4) 40%,
+                    var(--bg3) 80%);
+            background-size: 200% 100%;
+            border-radius: 16px;
+            animation: shimmer 1.6s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .result-img {
+            max-width: 100%;
+            max-height: 500px;
+            width: auto;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 1;
+            object-fit: contain;
+        }
+
+        /* ── RESULT RICH FORMATS ── */
+        .repo-item,
+        .news-item {
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border2);
+        }
+
+        .repo-item:last-child,
+        .news-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: var(--surface2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(232, 104, 60, 0.2);
+            border-radius: 14px;
+            padding: 14px 20px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text);
+            z-index: 100;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .a1 {
+            animation: rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+        }
+
+        .a2 {
+            animation: rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+        }
+
+        .a3 {
+            animation: rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+        }
+
+        .a4 {
+            animation: rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+        }
+
+        .a5 {
+            animation: rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+        }
+
+        /* ── GRID LAYOUT ── */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 640px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+
+            .pipeline {
+                flex-direction: column;
+            }
+
+            .pip-connector {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--text3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--copper2);
+        }
+
+        /* Stat chip */
+        .stat-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: 10px;
+            padding: 5px 12px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text2);
+        }
+
+        .stat-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--copper);
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.3
+            }
+        }
+
+        .input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- THEME TOGGLE -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn" aria-label="Toggle theme">
+        <div class="toggle-track">
+            <div class="toggle-thumb"></div>
+        </div>
+        <span class="toggle-icon" id="toggle-icon">🌙</span>
+        <span class="toggle-label" id="toggle-label">Dark</span>
+    </button>
+
+    <div class="wrap">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-eyebrow">AI Operations Suite · v2.1</div>
+            <h1 class="header-title">Trinity-V1</h1>
+            <p class="header-sub">Planner → Executor → Verifier &nbsp;·&nbsp; 5 live tools &nbsp;·&nbsp; Real-time
+                pipeline</p>
+        </header>
+
+        <!-- PIPELINE FLOW -->
+        <div class="pipeline-card a1">
+            <div class="section-label">Agent pipeline</div>
+            <div class="pipeline">
+                <div class="fc-node pip-node" id="fc-user">
+                    <div class="pip-icon-wrap">
+                        <div class="pip-pulse" id="pulse-user"></div>
+                        👤
+                    </div>
+                    <div class="pip-label">User</div>
+                    <div class="pip-sub">task input</div>
+                </div>
+
+                <div class="pip-connector">
+                    <div class="pip-line"></div>
+                    <div class="pip-arrow"></div>
+                </div>
+
+                <div class="pip-node" id="fc-planner">
+                    <div class="pip-icon-wrap">
+                        <div class="pip-pulse" id="pulse-planner"></div>
+                        🧠
+                    </div>
+                    <div class="pip-label">Planner</div>
+                    <div class="pip-sub">structures plan</div>
+                </div>
+
+                <div class="pip-connector">
+                    <div class="pip-line"></div>
+                    <div class="pip-arrow"></div>
+                </div>
+
+                <div class="pip-node" id="fc-executor">
+                    <div class="pip-icon-wrap">
+                        <div class="pip-pulse" id="pulse-executor"></div>
+                        ⚙️
+                    </div>
+                    <div class="pip-label">Executor</div>
+                    <div class="pip-sub">calls 5 apis</div>
+                </div>
+
+                <div class="pip-connector">
+                    <div class="pip-line"></div>
+                    <div class="pip-arrow"></div>
+                </div>
+
+                <div class="pip-node" id="fc-verifier">
+                    <div class="pip-icon-wrap">
+                        <div class="pip-pulse" id="pulse-verifier"></div>
+                        🔍
+                    </div>
+                    <div class="pip-label">Verifier</div>
+                    <div class="pip-sub">validates output</div>
+                </div>
+
+                <div class="pip-connector">
+                    <div class="pip-line"></div>
+                    <div class="pip-arrow"></div>
+                </div>
+
+                <div class="pip-node" id="fc-out">
+                    <div class="pip-icon-wrap">📋</div>
+                    <div class="pip-label">Output</div>
+                    <div class="pip-sub">verified answer</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TASK INPUT -->
+        <div class="card a2">
+            <div class="card-head">
+                <div class="card-icon">⚡</div>
+                <div>
+                    <div class="card-title">Run Task</div>
+                    <div class="card-desc">Full pipeline: plan → execute → verify</div>
+                </div>
+                <div style="margin-left:auto;">
+                    <div class="stat-chip">
+                        <div class="stat-dot"></div> Ready
+                    </div>
+                </div>
+            </div>
+            <textarea id="task" rows="3"
+                placeholder="e.g. Find top Python repos, Bitcoin price, and today's NASA picture..."></textarea>
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="runTask()">⚡ Run Full Pipeline</button>
+                <button class="btn btn-ghost" onclick="planOnly()">📋 Plan Only</button>
+            </div>
+            <div class="loader" id="loader">
+                <div class="ld"><span></span><span></span><span></span></div>
+                <span id="loader-text">agents working...</span>
+            </div>
+        </div>
+
+        <!-- BOTTOM TWO COLUMNS -->
+        <div class="two-col">
+
+            <!-- EXECUTE FROM PLAN — full width -->
+            <div class="card a3">
+                <div class="card-head">
+                    <div class="card-icon">⚙️</div>
+                    <div>
+                        <div class="card-title">Execute Plan</div>
+                        <div class="card-desc">Paste JSON → run + verify</div>
+                    </div>
+                </div>
+                <textarea id="plan-input" rows="8"
+                    placeholder='{"steps":[{"step":1,"tool":"GitHubTool","action":"search_repos","params":{"query":"python","limit":3}},{"step":2,"tool":"CryptoTool","action":"get_crypto_price","params":{"coin":"bitcoin"}}]}'></textarea>
+                <div class="btn-row">
+                    <button class="btn btn-ghost" onclick="executeFromPlan()">⚙️ Execute + Verify</button>
+                </div>
+                <div class="loader" id="loader2">
+                    <div class="ld"><span></span><span></span><span></span></div>
+                    <span>running executor...</span>
+                </div>
+            </div>
+
+            <div id="output"></div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <script>
+            // ── UTILS ──
+            function showToast(msg) {
+                const t = document.getElementById('toast');
+                t.textContent = msg;
+                t.classList.add('show');
+                setTimeout(() => t.classList.remove('show'), 2800);
+            }
+
+            function hideAllLoaders() {
+                ['loader', 'loader2', 'loader3'].forEach(id => {
+                    document.getElementById(id).style.display = 'none';
+                });
+            }
+
+            // ── PIPELINE STATE ──
+            function resetPip() {
+                ['planner', 'executor', 'verifier'].forEach(a => {
+                    document.getElementById('fc-' + a).className = 'pip-node';
+                });
+            }
+
+            function setPip(agent, state) {
+                document.getElementById('fc-' + agent).className = 'pip-node ' + state;
+            }
+
+            function setLoader(text) {
+                document.getElementById('loader-text').textContent = text;
+                document.getElementById('loader').style.display = 'flex';
+            }
+
+            // ── API HELPER ──
+            async function apiCall(endpoint, body) {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) {
+                    const err = await res.text();
+                    throw new Error(`Server error ${res.status}: ${err.slice(0, 120)}`);
+                }
+                return res.json();
+            }
+
+            // ── MODE 1: FULL RUN ──
+            async function runTask() {
+                const task = document.getElementById('task').value.trim();
+                if (!task) { showToast('⚠ Please enter a task first'); return; }
+
+                resetPip();
+                setLoader('planner is thinking...');
+                document.getElementById('output').innerHTML = '';
+                setPip('planner', 'active');
+
+                try {
+                    const data = await apiCall('/run', { task });
+                    setPip('planner', 'done');
+                    setPip('executor', 'active');
+                    setLoader('executor calling APIs...');
+                    await new Promise(r => setTimeout(r, 300));
+                    setPip('executor', 'done');
+                    setPip('verifier', 'active');
+                    setLoader('verifier checking results...');
+                    await new Promise(r => setTimeout(r, 300));
+                    setPip('verifier', 'done');
+                    document.getElementById('loader').style.display = 'none';
+                    showToast('✓ Task completed successfully');
+                    renderOutput(data);
+                    document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
+                } catch (e) {
+                    hideAllLoaders();
+                    resetPip();
+                    showToast('✗ ' + e.message);
+                    document.getElementById('output').innerHTML = `
+      <div class="card a1" style="border-color:rgba(232,104,60,0.4)">
+        <div class="card-head"><div class="card-icon">⚠️</div><div><div class="card-title">Error</div></div></div>
+        <p style="color:var(--copper);font-family:var(--mono);font-size:12px">${e.message}</p>
+      </div>`;
+                }
+            }
+
+            // ── MODE 1B: PLAN ONLY ──
+            async function planOnly() {
+                const task = document.getElementById('task').value.trim();
+                if (!task) { showToast('⚠ Please enter a task first'); return; }
+
+                resetPip();
+                setLoader('planner is thinking...');
+                document.getElementById('output').innerHTML = '';
+                setPip('planner', 'active');
+
+                try {
+                    const data = await apiCall('/plan', { task });
+                    setPip('planner', 'done');
+                    document.getElementById('loader').style.display = 'none';
+                    showToast('📋 Plan generated — not executed');
+                    document.getElementById('output').innerHTML = `
+      <div class="card a1">
+        <div class="card-head">
+          <div class="card-icon">🧠</div>
+          <div><div class="card-title">Planner Output</div><div class="card-desc">Plan generated · not executed</div></div>
+        </div>
+        <pre>${JSON.stringify(data.plan, null, 2)}</pre>
+        <div class="cost-bar">tokens <span>${data.cost.total_tokens}</span> · cost <span>$${data.cost.estimated_cost_usd}</span></div>
+      </div>`;
+                    document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
+                } catch (e) {
+                    hideAllLoaders();
+                    resetPip();
+                    showToast('✗ ' + e.message);
+                }
+            }
+
+            // ── MODE 2: EXECUTE FROM PLAN ──
+            async function executeFromPlan() {
+                const raw = document.getElementById('plan-input').value.trim();
+                if (!raw) { showToast('⚠ Paste a JSON plan first'); return; }
+
+                let plan;
+                try { plan = JSON.parse(raw); }
+                catch (e) { showToast('✗ Invalid JSON — check your plan'); return; }
+
+                document.getElementById('loader2').style.display = 'flex';
+                document.getElementById('output').innerHTML = '';
+                resetPip();
+                setPip('executor', 'active');
+
+                try {
+                    const data = await apiCall('/execute-from-plan', { plan });
+                    setPip('executor', 'done');
+                    setPip('verifier', 'done');
+                    document.getElementById('loader2').style.display = 'none';
+                    showToast('✓ Execution + Verification complete');
+                    renderOutput(data);
+                    document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
+                } catch (e) {
+                    hideAllLoaders();
+                    resetPip();
+                    showToast('✗ ' + e.message);
+                }
+            }
+
+            // ── FORMAT RESULTS ──
+            function formatResult(result, tool) {
+                if (!result) return `<span style="color:var(--text3)">No result</span>`;
+                if (result.error) return `<span style="color:var(--copper)">${result.error}</span>`;
+
+                if (tool === 'GitHubTool') {
+                    return (result.repos || []).map(r => `
+      <div class="repo-item">
+        <div style="color:var(--copper3);font-weight:600;font-size:13px">${r.name}</div>
+        <div style="color:var(--text3);font-family:var(--mono);font-size:10px;margin:3px 0">⭐ ${r.stars?.toLocaleString() ?? '—'}</div>
+        <div style="color:var(--text2);font-size:12px">${r.description || '—'}</div>
+      </div>`).join('') || '<span style="color:var(--text3)">No repos found</span>';
+                }
+
+                if (tool === 'WeatherTool') {
+                    return `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <div style="color:var(--copper3);font-weight:600;font-size:13px">${result.city}, ${result.country}</div>
+          <div style="color:var(--text2);font-size:12px;margin-top:3px">${result.temp} · feels like ${result.feels_like}</div>
+          <div style="color:var(--text2);font-size:12px;text-transform:capitalize">${result.condition}</div>
+          <div style="color:var(--text3);font-family:var(--mono);font-size:10px;margin-top:5px">
+            💧 ${result.humidity} · 💨 ${result.wind} · 👁 ${result.visibility}
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="color:var(--text3);font-family:var(--mono);font-size:9px;letter-spacing:1px">LOCAL TIME</div>
+          <div style="color:var(--copper3);font-weight:700;font-size:17px">${result.local_time}</div>
+          <div style="color:var(--text3);font-family:var(--mono);font-size:10px">${result.timezone}</div>
+        </div>
+      </div>`;
+                }
+
+                if (tool === 'NewsTool') {
+                    return (result.articles || []).map(a => `
+      <div class="news-item">
+        <a href="${a.url}" target="_blank" style="color:var(--text);font-weight:500;font-size:13px;text-decoration:none">${a.title}</a>
+        <div style="color:var(--text3);font-size:10px;font-family:var(--mono);margin-top:3px">${a.source}</div>
+      </div>`).join('') || '<span style="color:var(--text3)">No articles found</span>';
+                }
+
+                if (tool === 'CryptoTool') {
+                    const p = result.prices || {};
+                    return `
+      <span style="color:var(--copper3);font-weight:700;text-transform:capitalize">${result.coin}</span>
+      <span style="color:var(--text);font-weight:600"> $${p.usd?.toLocaleString() ?? '—'} USD</span>
+      <span style="color:var(--text2)"> · ₹${p.inr?.toLocaleString() ?? '—'} INR</span>`;
+                }
+
+                if (tool === 'NASATool') {
+                    return `
+      <div style="color:var(--copper3);font-weight:600;font-size:13px">${result.title}</div>
+      <div style="color:var(--text3);font-family:var(--mono);font-size:10px;margin:4px 0">${result.date}</div>
+      <div style="color:var(--text2);font-size:12px;line-height:1.7">${result.explanation}</div>`;
+                }
+
+                return `<span style="font-family:var(--mono);font-size:11px;color:var(--text2)">${JSON.stringify(result)}</span>`;
+            }
+
+            // ── IMAGE EXTRACTOR ──
+            function extractImages(obj) {
+                if (!obj) return [];
+                try {
+                    const str = JSON.stringify(obj);
+                    const matches = str.matchAll(/https?:\/\/[^"\\]+\.(?:jpg|jpeg|png|gif)/gi);
+                    return [...new Set([...matches].map(m => m[0]))];
+                } catch { return []; }
+            }
+
+            // ── RENDER OUTPUT ──
+            function renderOutput(data) {
+                if (!data.verified_output) {
+                    data.verified_output = { verified: false, note: 'No output returned' };
+                }
+
+                const verified = data.verified_output?.verified;
+                const badge = verified
+                    ? '<span class="badge badge-ok">✓ VERIFIED</span>'
+                    : '<span class="badge badge-fail">✗ UNVERIFIED</span>';
+
+                const summaryHTML = data.summary ? `
+    <div class="card a1">
+      <div class="card-head">
+        <div class="card-icon">💬</div>
+        <div><div class="card-title">Plain English Answer</div><div class="card-desc">AI-generated summary</div></div>
+      </div>
+      <div class="summary-box">${data.summary}</div>
+    </div>` : '';
+
+                const execRows = (data.results || []).map(s => `
+    <tr>
+      <td><span class="step-num">${s.step}</span></td>
+      <td><span class="tool-tag">${s.tool}.${s.action}()</span></td>
+      <td class="${s.status === 'success' ? 's-ok' : 's-fail'}">${s.status === 'success' ? 'SUCCESS' : 'FAILED'}</td>
+      <td style="color:var(--text2)">${formatResult(s.result, s.tool)}</td>
+    </tr>`).join('');
+
+                const images = extractImages(data.verified_output);
+                const imageHTML = images.length > 0 ? `
+    <div class="card a3">
+      <div class="card-head"><div class="card-icon">🖼️</div><div><div class="card-title">Media</div><div class="card-desc">NASA Astronomy Picture of the Day</div></div></div>
+      ${images.map(url => `
+        <div class="img-wrap">
+          <div class="img-skeleton" id="skel-${btoa(url).slice(0, 8)}"></div>
+          <img
+            src="${url}"
+            class="result-img"
+            style="opacity:0;transition:opacity 0.5s ease;"
+            onload="
+              this.style.opacity='1';
+              var s=document.getElementById('skel-${btoa(url).slice(0, 8)}');
+              if(s)s.style.display='none';
+            "
+            onerror="this.parentElement.style.display='none'"
+            alt="NASA APOD"/>
+          <p style="color:var(--text3);font-size:10px;font-family:var(--mono);margin-top:10px;word-break:break-all">${url}</p>
+        </div>`).join('')}
+    </div>` : '';
+
+                const cost = data.cost || { total_tokens: 0, estimated_cost_usd: 0 };
+
+                document.getElementById('output').innerHTML = `
+    ${summaryHTML}
+    <div class="card a1">
+      <div class="card-head">
+        <div class="card-icon">🧠</div>
+        <div><div class="card-title">Execution Plan</div></div>
+        <div style="margin-left:auto">${badge}</div>
+      </div>
+      <pre>${JSON.stringify(data.plan, null, 2)}</pre>
+    </div>
+    <div class="card a2">
+      <div class="card-head">
+        <div class="card-icon">⚙️</div>
+        <div>
+          <div class="card-title">Execution Steps</div>
+          <div class="card-desc">${(data.results || []).length} steps · ${(data.results || []).filter(r => r.status === 'success').length} succeeded</div>
+        </div>
+      </div>
+      <table class="exec-table">
+        <thead><tr><th>Step</th><th>Tool</th><th>Status</th><th>Result</th></tr></thead>
+        <tbody>${execRows}</tbody>
+      </table>
+    </div>
+    ${imageHTML}
+    <div class="card a3">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this,'tab-v')">✓ Verified Output</button>
+        <button class="tab" onclick="switchTab(this,'tab-r')">{ } Raw JSON</button>
+      </div>
+      <div id="tab-v" class="tab-content active"><pre>${JSON.stringify(data.verified_output, null, 2)}</pre></div>
+      <div id="tab-r" class="tab-content"><pre>${JSON.stringify(data, null, 2)}</pre></div>
+      <div class="cost-bar">tokens <span>${cost.total_tokens}</span> · estimated cost <span>$${cost.estimated_cost_usd}</span></div>
+    </div>`;
+            }
+
+            // ── TABS ──
+            function switchTab(btn, tabId) {
+                const card = btn.closest('.card');
+                card.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                card.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            }
+
+            // ── KEYBOARD SHORTCUT ──
+            document.getElementById('task').addEventListener('keydown', e => {
+                if (e.key === 'Enter' && e.ctrlKey) runTask();
+            });
+
+            // ── THEME ──
+            function toggleTheme() {
+                const isLight = document.body.classList.toggle('light');
+                document.getElementById('toggle-icon').textContent = isLight ? '☀️' : '🌙';
+                document.getElementById('toggle-label').textContent = isLight ? 'Light' : 'Dark';
+                localStorage.setItem('ops-theme', isLight ? 'light' : 'dark');
+            }
+
+            (function () {
+                const saved = localStorage.getItem('ops-theme');
+                if (saved === 'light') {
+                    document.body.classList.add('light');
+                    document.getElementById('toggle-icon').textContent = '☀️';
+                    document.getElementById('toggle-label').textContent = 'Light';
+                }
+            })();
+        </script>
+</body>
+
+</html>
