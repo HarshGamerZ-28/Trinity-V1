@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, FileResponse
 from pydantic import BaseModel
 from agents.planner import plan
 from agents.executor import execute
@@ -116,6 +116,14 @@ def list_agents():
         "full_pipeline": "/run"
     }
 
-@app.get("/", response_class=HTMLResponse)
-def dashboard():
-    return open("dashboard.html", encoding="utf-8").read()
+@app.get("/")
+def serve_index():
+    return FileResponse("index.html")
+
+@app.get("/style.css")
+def serve_css():
+    return FileResponse("style.css")
+
+@app.get("/script.js")
+def serve_js():
+    return FileResponse("script.js")

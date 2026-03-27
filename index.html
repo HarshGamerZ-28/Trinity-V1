@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trinity-V1 | Futuristic AI Ops</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="futuristic-theme">
+    <!-- Neural Background Canvas -->
+    <div class="neural-network-bg"></div>
+    <div class="scanline"></div>
+
+    <div class="app-container">
+        <!-- 🔥 App Branding -->
+        <header class="app-branding">
+            <h1 class="main-title">TRINITY-V1</h1>
+            <p class="subtitle">Planner → Executor → Verifier • Real-time pipeline</p>
+        </header>
+
+        <!-- Top Nav / Status Bar -->
+        <nav class="top-status-bar">
+
+            <div class="nav-links">
+                <a href="#pipeline" class="nav-item active">Agent Pipeline</a>
+                <span class="nav-divider">|</span>
+                <a href="#command" class="nav-item">Command</a>
+                <span class="nav-divider">|</span>
+                <a href="#execute" class="nav-item">Execute Plan</a>
+            </div>
+            
+            <div class="theme-controls">
+                <button id="themeToggle" class="icon-btn theme-btn"><i data-lucide="sun"></i></button>
+                <div class="system-status">
+                    <span class="label">SYSTEM STATUS</span>
+                    <span class="status-indicator active">ACTIVE</span>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Quick Scroll Nav -->
+        <div class="scroll-nav">
+             <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="scroll-btn up"><i data-lucide="chevron-up"></i></button>
+             <button onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" class="scroll-btn down"><i data-lucide="chevron-down"></i></button>
+        </div>
+
+
+        <!-- Main Visual Pipeline -->
+        <section class="pipeline-view" id="pipeline">
+            <div class="pipeline-branch">
+                <div class="node user-node" id="node-user">
+                    <div class="node-icon"><i data-lucide="user"></i></div>
+                    <div class="node-info">
+                        <span class="node-name">USER</span>
+                        <span class="node-status">IDLE</span>
+                    </div>
+                </div>
+                
+                <div class="connector"><div class="line"></div><div class="arrow"></div></div>
+
+                <div class="node planner-node" id="node-planner">
+                    <div class="node-icon"><i data-lucide="brain"></i></div>
+                    <div class="node-info">
+                        <span class="node-name">PLANNER</span>
+                        <span class="node-status" id="planner-tasks">IDLE | 0 tasks</span>
+                    </div>
+                </div>
+
+                <div class="connector"><div class="line"></div><div class="arrow"></div></div>
+
+                <div class="node executor-node" id="node-executor">
+                    <div class="node-icon"><i data-lucide="cpu"></i></div>
+                    <div class="node-info">
+                        <span class="node-name">EXECUTOR</span>
+                        <span class="node-status" id="executor-tasks">IDLE | 0 tasks</span>
+                    </div>
+                </div>
+
+                <div class="connector"><div class="line"></div><div class="arrow"></div></div>
+
+                <div class="node verifier-node" id="node-verifier">
+                    <div class="node-icon"><i data-lucide="shield-check"></i></div>
+                    <div class="node-info">
+                        <span class="node-name">VERIFIER</span>
+                        <span class="node-status" id="verifier-tasks">IDLE | 0 tasks</span>
+                    </div>
+                </div>
+
+                <div class="connector"><div class="line"></div><div class="arrow"></div></div>
+
+                <div class="node output-node" id="node-output">
+                    <div class="node-icon"><i data-lucide="send"></i></div>
+                    <div class="node-info">
+                        <span class="node-name">OUTPUT</span>
+                        <span class="node-status">WAITING</span>
+                    </div>
+                </div>
+
+
+            </div>
+        </section>
+
+        <!-- Command Center -->
+        <main class="dashboard-grid">
+            <div class="central-column">
+                <!-- Main Command Input -->
+                <section class="command-center glass" id="command">
+                    <div class="panel-header">
+                        <span class="panel-title">TRINITY-V1</span>
+                        <div class="panel-actions">
+                             <i data-lucide="activity" class="activity-icon"></i>
+                        </div>
+                    </div>
+                    <div class="input-wrapper">
+                        <span class="prompt">CMD>_</span>
+                        <textarea id="taskInput" placeholder="Enter command or query... (e.g., 'Get Bitcoin price and latest space news')"></textarea>
+                        <button id="runBtn" class="primary-action">
+                             <i data-lucide="zap"></i> RUN TRINITY SEQUENCE
+                        </button>
+                    </div>
+                    <div class="options-bar">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" id="planOnly">
+                            <span class="checkmark"></span>
+                            Plan Only Sequence
+                        </label>
+                        <div class="cost-tracking">
+                             <span class="cost-label">ESTIMATED COST:</span>
+                             <span id="costDisplay" class="cost-value">$0.000000</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Detailed Execution Terminal -->
+                <section class="terminal-view glass" id="execute">
+                    <div class="panel-header">
+                        <div class="terminal-tabs" id="terminalTabs">
+                            <button class="t-tab active" data-tab="terminal">PLAN</button>
+                            <button class="t-tab" data-tab="steps">EXECUTION STEPS</button>
+                            <button class="t-tab" data-tab="verified">VERIFIED OUTPUT</button>
+                            <button class="t-tab" data-tab="raw">RAW JSON</button>
+                        </div>
+                        <span class="panel-subtitle" id="execution-timer">AWAITING...</span>
+                    </div>
+                    <div class="terminal-content">
+                        <!-- Execution Plan Tab -->
+                        <div id="terminalOutput" class="tab-pane active json-renderer">
+                            <span class="placeholder-text">// Awaiting sequence initialization...</span>
+                        </div>
+                        <!-- Execution Steps Table Tab -->
+                        <div id="stepsPane" class="tab-pane">
+                            <div class="table-wrapper">
+                                <table class="futuristic-table" id="stepsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>STEP</th>
+                                            <th>TOOL / ACTION</th>
+                                            <th>STATUS</th>
+                                            <th>SUMMARY</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="stepsTableBody">
+                                        <!-- Rows will be injected here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Verified Output Tab -->
+                        <div id="verifiedPane" class="tab-pane json-renderer">
+                             <span class="placeholder-text">// No verified output available.</span>
+                        </div>
+                        <!-- Raw JSON Tab -->
+                        <div id="rawPane" class="tab-pane json-renderer">
+                             <span class="placeholder-text">// Raw data uplink offline.</span>
+                        </div>
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- Side Metrics -->
+            <aside class="metrics-column">
+                <div class="glass metrics-card">
+                    <div class="metric-group">
+                        <span class="label">PIPELINE HEALTH</span>
+                        <div class="health-gauge">
+                            <span class="value">98%</span>
+                            <div class="gauge-bar"><div class="fill" style="width: 98%"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass logs-card">
+                    <div class="panel-header">
+                        <span class="panel-title">SYSTEM LOGS</span>
+                    </div>
+                    <div id="systemLogs" class="logs-content">
+                        <div class="log-entry">[00:00:01] System boot sequence initiated...</div>
+                        <div class="log-entry">[00:00:02] Kernel verified.</div>
+                        <div class="log-entry">[00:00:03] Agents online.</div>
+                    </div>
+                </div>
+
+                <div class="glass execute-json-card">
+                     <div class="panel-header">
+                        <span class="panel-title">DIRECT EXECUTION</span>
+                    </div>
+                    <textarea id="jsonInput" placeholder="Paste plan JSON here..."></textarea>
+                    <button id="executeJsonBtn" class="secondary-action">
+                        DEBUG EXEC <i data-lucide="zap"></i>
+                    </button>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Background Decoration -->
+    <div class="globe-mesh"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
